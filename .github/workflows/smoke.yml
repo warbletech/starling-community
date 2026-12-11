@@ -1,0 +1,27 @@
+name: smoke
+
+# Read-only check of the public Starling Community MCP (#1).
+# Calls /health and tools/list on https://mcp.warbleoss.org. No credentials, no
+# cluster access, nothing is deployed.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "41 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-tools:
+    name: public readonly tool list
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Smoke /health and tools/list
+        run: python3 scripts/smoke-public-tools.py --url https://mcp.warbleoss.org
